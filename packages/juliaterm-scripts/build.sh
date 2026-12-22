@@ -22,7 +22,7 @@ termux_step_make_install() {
 	install -Dm755 "${TERMUX_PKG_BUILDER_DIR}/juliaterm-julia" "${TERMUX_PREFIX}/bin/julia"
 	install -Dm755 "${TERMUX_PKG_BUILDER_DIR}/juliaterm-julia-update" "${TERMUX_PREFIX}/bin/julia-update"
 	install -Dm755 "${TERMUX_PKG_BUILDER_DIR}/juliaterm-notebook" "${TERMUX_PREFIX}/bin/notebook"
-	install -Dm755 "${TERMUX_PKG_BUILDER_DIR}/juliaterm-files" "${TERMUX_PKG_PREFIX}/bin/files"
+	install -Dm755 "${TERMUX_PKG_BUILDER_DIR}/juliaterm-files" "${TERMUX_PREFIX}/bin/files"
 	# Default UI runtime config, planted into ~/.termux by the bashrc hook.
 	install -Dm644 "${TERMUX_PKG_BUILDER_DIR}/termux.properties.default" "${TERMUX_PREFIX}/etc/juliaterm/termux.properties"
 	install -Dm644 "${TERMUX_PKG_BUILDER_DIR}/colors.properties.default" "${TERMUX_PREFIX}/etc/juliaterm/colors.properties"
