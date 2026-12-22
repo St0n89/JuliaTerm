@@ -148,17 +148,17 @@ jobs:
         if: steps.collect.outputs.count != '0'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.3.4
-          name: JuliaTerm v0.3.4
+          tag_name: v0.4.0
+          name: JuliaTerm v0.4.0
           files: artifacts/*
           body: |
-            JuliaTerm v0.2.1
+            JuliaTerm v0.4.0
 
             Termux-free Julia REPL for Android (aarch64).
 
             - Package id: com.st0n89.juliaterm
             - Single APK with embedded minimal bootstrap
-              (bash, coreutils, curl, proot, proot-distro, juliaterm-scripts)
+              (bash, coreutils, curl, git, proot, proot-distro, juliaterm-scripts)
             - First `julia` run installs Debian proot + juliaup
             - `julia-update` updates Julia via juliaup
             - v0.1.2: fixed the first `julia` run self-recursion: the boot
@@ -220,6 +220,14 @@ jobs:
               Pluto server (open?path=...), so local notebooks can be
               searched and opened with one tap. A banner shows when the
               notebook server is not running yet.
+            - v0.4.0: git is now part of the embedded bootstrap and
+              works out of the box: clone, pull, commit, push directly
+              on the phone. For private repos, use a GitHub PAT as the
+              password once (`git config --global credential.helper
+              store` remembers it). `pkg install` from the Termux
+              repositories still does not work under this forked app
+              id (Termux debs carry com.termux paths) - which is
+              exactly why git now ships embedded.
             - Debug-signed (Termux test key). Install via sideloading.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

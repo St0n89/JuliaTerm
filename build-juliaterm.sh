@@ -2,7 +2,7 @@
 # JuliaTerm build driver.
 #
 # Builds a full Termux fork named com.st0n89.juliaterm ("JuliaTerm"): single APK
-# with an embedded minimal bootstrap (bash, coreutils, curl, proot, proot-distro)
+# with an embedded minimal bootstrap (bash, coreutils, curl, git, proot, proot-distro)
 # plus the juliaterm-scripts package (julia / julia-update wrappers that set up
 # a Debian proot with juliaup on first run).
 #
@@ -35,7 +35,13 @@ export TERMUX_GENERATOR_PLUGIN=""
 # (empty = SSH bundling disabled) or set -u kills the build.
 export ENABLE_SSH_SERVER=""
 export DEFAULT_PASSWORD="changeme"
-ADDITIONAL_PACKAGES="juliaterm-scripts,less,ca-certificates"
+# git is embedded on purpose: `pkg install git` is broken in this
+# forked app id (Termux repo debs carry ./data/data/com.termux paths
+# that dpkg cannot stat under com.st0n89.juliaterm -> Permission
+# denied), so every tool we ship must be built into the bootstrap.
+# The dependency closure (libcurl, openssl, pcre2, libexpat,
+# libiconv, ...) is resolved and built automatically.
+ADDITIONAL_PACKAGES="juliaterm-scripts,less,ca-certificates,git"
 BOOTSTRAP_ARCHITECTURES="aarch64"
 export DISABLE_BOOTSTRAP_SECOND_STAGE=1
 

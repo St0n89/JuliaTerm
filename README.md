@@ -10,7 +10,7 @@ permission, no adb: JuliaTerm is its own terminal app (a fork of
 - The CI clones [termux-app](https://github.com/termux/termux-app) and
   [termux-packages](https://github.com/termux/termux-packages), renames every
   `com.termux` reference to `com.st0n89.juliaterm`, and builds a minimal
-  bootstrap containing bash, coreutils, curl, ca-certificates, less, proot,
+  bootstrap containing bash, coreutils, curl, git, ca-certificates, less, proot,
   proot-distro and the `juliaterm-scripts` package.
 - The bootstrap is embedded in the APK and extracted on first launch.
 - `julia` (first run) installs a Debian proot rootfs via proot-distro, then
@@ -24,6 +24,10 @@ permission, no adb: JuliaTerm is its own terminal app (a fork of
 2. Open the app. You land in a bash shell.
 3. Type `julia`. First run downloads Debian + juliaup (~350 MB total);
    after that it is the full Julia REPL including Pkg.
+4. `git` is included in the bootstrap. For private repositories: create
+   a fine-grained PAT on GitHub and run
+   `git config --global credential.helper store` once; use the PAT as
+   the password on the first clone or push.
 
 ## Build
 
@@ -36,6 +40,10 @@ per-ABI APKs as workflow artifact.
 
 ## Notes
 
+- `pkg install` from the Termux repositories does not work in this
+  forked app id (Termux debs carry `com.termux` paths that dpkg cannot
+  stat here); the bootstrap therefore embeds everything needed - git
+  since v0.4.0.
 - **License**: the generated APK is a GPLv3 derivative of termux-app. This
   public repository contains the full build system (build-juliaterm.sh +
   package sources + pinned generator ref), which constitutes the complete
