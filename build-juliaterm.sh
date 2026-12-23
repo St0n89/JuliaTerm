@@ -68,6 +68,25 @@ download() {
     git -C termux-packages-main remote add origin https://github.com/termux/termux-packages.git
     git -C termux-packages-main fetch --depth 1 origin "$JULIATERM_TERMUX_PACKAGES_REF"
     git -C termux-packages-main checkout FETCH_HEAD
+    # fontconfig 2.18.4 (run #33, 2026-12-22): GitLab regenerated the
+    # auto-generated archive tarball (same tag, new bytes) -> checksum
+    # mismatch in apt's fontconfig dependency. Upstream master still pins
+    # the old SHA (checked 2026-12-23). Switch to the immutable release
+    # artifact (GitLab generic package; the file BLFS/Void use), sha256
+    # confirmed by BOTH FreeBSD ports distinfo and Void Linux. REMOVE
+    # when the termux-packages pin is deliberately bumped past an
+    # upstream fix.
+    local fc_build="termux-packages-main/packages/fontconfig/build.sh"
+    grep -Fq 'archive/$TERMUX_PKG_VERSION/fontconfig-$TERMUX_PKG_VERSION.tar.gz' "$fc_build" \
+        || { echo "[juliaterm] fontconfig SRCURL anchor missing"; exit 1; }
+    grep -Fq 'TERMUX_PKG_SHA256=cecf4125622ed674d5630b6deaeff43e3695afe197bdcc560363a1820d858112' "$fc_build" \
+        || { echo "[juliaterm] fontconfig SHA256 anchor missing"; exit 1; }
+    sed -i 's|fontconfig/fontconfig/-/archive/\$TERMUX_PKG_VERSION/fontconfig-\$TERMUX_PKG_VERSION\.tar\.gz|api/v4/projects/890/packages/generic/fontconfig/$TERMUX_PKG_VERSION/fontconfig-$TERMUX_PKG_VERSION.tar.xz|' "$fc_build"
+    sed -i 's|TERMUX_PKG_SHA256=cecf4125622ed674d5630b6deaeff43e3695afe197bdcc560363a1820d858112|TERMUX_PKG_SHA256=95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3|' "$fc_build"
+    grep -Fq 'api/v4/projects/890/packages/generic/fontconfig' "$fc_build" \
+        || { echo "[juliaterm] fontconfig SRCURL rewrite failed"; exit 1; }
+    grep -Fq 'TERMUX_PKG_SHA256=95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3' "$fc_build" \
+        || { echo "[juliaterm] fontconfig SHA256 rewrite failed"; exit 1; }
     git clone --depth 1 https://github.com/termux/termux-app.git termux-apps-main/termux-app
     git clone --depth 1 https://github.com/termux/termux-am-library.git termux-apps-main/termux-am-library
     mv termux-apps-main/termux-am-library/termux-am-library/ termux-apps-main/termux-app/termux-am-library
