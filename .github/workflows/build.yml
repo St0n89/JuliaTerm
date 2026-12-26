@@ -148,11 +148,11 @@ jobs:
         if: steps.collect.outputs.count != '0'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.4.0
-          name: JuliaTerm v0.4.0
+          tag_name: v0.4.1
+          name: JuliaTerm v0.4.1
           files: artifacts/*
           body: |
-            JuliaTerm v0.4.0
+            JuliaTerm v0.4.1
 
             Termux-free Julia REPL for Android (aarch64).
 
@@ -228,6 +228,12 @@ jobs:
               repositories still does not work under this forked app
               id (Termux debs carry com.termux paths) - which is
               exactly why git now ships embedded.
+            - v0.4.1: the session notification now shows "JuliaTerm"
+              as its title instead of the raw package id
+              com.st0n89.juliaterm (display-only fix; the app name
+              constant in the forked source still carried the
+              package id). App-code-only change: installing over an
+              existing JuliaTerm is enough, no uninstall needed.
             - Debug-signed (Termux test key). Install via sideloading.
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

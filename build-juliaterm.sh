@@ -409,6 +409,27 @@ patch_apps
 portable_sed_i 's|manifestPlaceholders.TERMUX_APP_NAME = ".*"|manifestPlaceholders.TERMUX_APP_NAME = "JuliaTerm"|' \
     termux-apps-main/termux-app/app/build.gradle
 
+# Branding (v0.4.1): the notification title and other display strings come
+# from TermuxConstants.TERMUX_APP_NAME, a hardcoded "Termux" that the name
+# replacement turned into the raw package id (the v0.4.0 notification read
+# "com.st0n89.juliaterm"). The launcher-label sed above does not cover it.
+# Same discipline as everywhere else: anchor, apply, verify; a drifted
+# anchor fails the build loudly.
+tc_file="$(find termux-apps-main/termux-app/termux-shared -type f -name TermuxConstants.java)"
+if [ -z "$tc_file" ]; then
+    echo "[juliaterm] ERROR: TermuxConstants.java not found under termux-shared (upstream moved it?)" >&2
+    exit 1
+fi
+if [ "$(grep -c 'String TERMUX_APP_NAME = "' "$tc_file" || true)" != "1" ]; then
+    echo "[juliaterm] ERROR: TERMUX_APP_NAME assignment not found exactly once in TermuxConstants.java (upstream changed?)" >&2
+    exit 1
+fi
+portable_sed_i 's|\(String TERMUX_APP_NAME = \)"[^"]*"|\1"JuliaTerm"|' "$tc_file"
+if ! grep -q 'String TERMUX_APP_NAME = "JuliaTerm"' "$tc_file"; then
+    echo "[juliaterm] ERROR: TERMUX_APP_NAME rewrite did not land in TermuxConstants.java" >&2
+    exit 1
+fi
+
 # termux-packages' scripts/free-space.sh runs on the HOST at the start of
 # build_bootstraps (the generator calls it when CI=true) and deletes
 # /opt/hostedtoolcache, /usr/share/java and the temurin apt packages: the JDK
